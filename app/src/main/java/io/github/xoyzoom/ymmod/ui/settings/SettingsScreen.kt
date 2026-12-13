@@ -80,6 +80,8 @@ class SettingsActions(
     val setHideAppPromo: (Boolean) -> Unit,
     val setBlockTrackers: (Boolean) -> Unit,
     val setFloatingButton: (Boolean) -> Unit,
+    val setSoftwareRendering: (Boolean) -> Unit,
+    val loginYandex: () -> Unit,
     val setDiscordEnabled: (Boolean) -> Unit,
     val setLastFmEnabled: (Boolean) -> Unit,
     val lastFmLogin: (apiKey: String, apiSecret: String, username: String, password: String) -> Unit,
@@ -104,6 +106,18 @@ class SettingsActions(
 fun SettingsScreen(settings: AppSettings, status: SettingsStatus, actions: SettingsActions) {
     ScreenScaffold(title = stringResource(R.string.settings_title), onBack = actions.back) {
         Hint(stringResource(R.string.settings_where_menu))
+
+        // --- Если сайт не показывается ---
+        OutlinedButton(onClick = actions.loginYandex, modifier = Modifier.padding(top = 8.dp)) {
+            Text(stringResource(R.string.settings_login))
+        }
+        Hint(stringResource(R.string.settings_login_hint))
+        SwitchRow(
+            title = stringResource(R.string.settings_software_rendering),
+            subtitle = stringResource(R.string.settings_software_rendering_hint),
+            checked = settings.softwareRendering,
+            onCheckedChange = actions.setSoftwareRendering,
+        )
 
         // --- Плеер ---
         SectionTitle(stringResource(R.string.settings_section_player))

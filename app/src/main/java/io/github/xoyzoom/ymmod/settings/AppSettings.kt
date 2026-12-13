@@ -52,6 +52,8 @@ data class AppSettings(
     val uiScale: Int = DEFAULT_UI_SCALE,
     /** Плавающая кнопка меню мода поверх сайта. */
     val floatingButton: Boolean = false,
+    /** Программная отрисовка WebView: запасной вариант, если сайт загружен, а экран чёрный. */
+    val softwareRendering: Boolean = false,
     /** Отладка WebView через chrome://inspect. */
     val devMode: Boolean = false,
     val onboardingShown: Boolean = false,

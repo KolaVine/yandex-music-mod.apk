@@ -34,6 +34,7 @@ class SettingsRepository(context: Context) {
         val UI_SCALE = intPreferencesKey("ui_scale")
         val FLOATING_BUTTON = booleanPreferencesKey("floating_button")
         val DEV_MODE = booleanPreferencesKey("dev_mode")
+        val SOFTWARE_RENDERING = booleanPreferencesKey("software_rendering")
         val ONBOARDING_SHOWN = booleanPreferencesKey("onboarding_shown")
         val LASTFM_ENABLED = booleanPreferencesKey("lastfm_enabled")
         val LASTFM_API_KEY = stringPreferencesKey("lastfm_api_key")
@@ -59,6 +60,7 @@ class SettingsRepository(context: Context) {
                 uiScale = (prefs[Keys.UI_SCALE] ?: defaults.uiScale).coerceUiScale(),
                 floatingButton = prefs[Keys.FLOATING_BUTTON] ?: defaults.floatingButton,
                 devMode = prefs[Keys.DEV_MODE] ?: defaults.devMode,
+                softwareRendering = prefs[Keys.SOFTWARE_RENDERING] ?: defaults.softwareRendering,
                 onboardingShown = prefs[Keys.ONBOARDING_SHOWN] ?: defaults.onboardingShown,
                 lastFm = LastFmSettings(
                     enabled = prefs[Keys.LASTFM_ENABLED] ?: false,
@@ -94,6 +96,8 @@ class SettingsRepository(context: Context) {
     suspend fun setFloatingButton(value: Boolean) = edit { it[Keys.FLOATING_BUTTON] = value }
 
     suspend fun setDevMode(value: Boolean) = edit { it[Keys.DEV_MODE] = value }
+
+    suspend fun setSoftwareRendering(value: Boolean) = edit { it[Keys.SOFTWARE_RENDERING] = value }
 
     suspend fun setOnboardingShown() = edit { it[Keys.ONBOARDING_SHOWN] = true }
 

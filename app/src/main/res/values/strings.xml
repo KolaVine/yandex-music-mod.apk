@@ -105,6 +105,10 @@
     <string name="settings_section_dev">Для разработчиков</string>
     <string name="settings_dev_mode">Режим разработчика</string>
     <string name="settings_dev_mode_hint">Отладка страницы с компьютера: Chrome → chrome://inspect.</string>
+    <string name="settings_login">Войти в Яндекс ID</string>
+    <string name="settings_login_hint">Открывает страницу входа Яндекса и после входа возвращает на Музыку. Нужна, если сайт показывает только экран подписки или чёрный экран.</string>
+    <string name="settings_software_rendering">Программная отрисовка сайта</string>
+    <string name="settings_software_rendering_hint">Включите, если страница загрузилась, а экран остаётся чёрным. Потом нажмите «Перезагрузить страницу».</string>
     <string name="settings_diagnostics">Диагностика страницы</string>
     <string name="settings_diagnostics_hint">Показывает, что сейчас на странице, ошибки загрузки и версию WebView. Окно открывается и само, если сайт не загрузился.</string>
     <string name="diagnostics_title">Диагностика страницы</string>

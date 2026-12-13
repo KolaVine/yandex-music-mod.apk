@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.View
 import android.webkit.ConsoleMessage
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -68,6 +69,9 @@ class YandexWebView(context: Context, container: AppContainer) {
                 allowFileAccess = false
                 allowContentAccess = false
             }
+            // Принудительная «тёмная тема» оболочек (MIUI/HyperOS) может сделать страницу нечитаемой.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isForceDarkAllowed = false
+
             // Без «пружины» в конце прокрутки страница ведёт себя как нативный экран.
             overScrollMode = WebView.OVER_SCROLL_NEVER
 
@@ -120,9 +124,20 @@ class YandexWebView(context: Context, container: AppContainer) {
         bridge.setFont(view, settings.toFontSpec())
         client.blockTrackers = settings.blockTrackers && !_safeMode.value
         view.settings.textZoom = settings.uiScale
+        applyRendering(settings.softwareRendering)
         WebView.setWebContentsDebuggingEnabled(settings.devMode)
         desktopMode = settings.desktopMode
         return applyUserAgent()
+    }
+
+    private fun applyRendering(software: Boolean) {
+        val type = if (software) View.LAYER_TYPE_SOFTWARE else View.LAYER_TYPE_NONE
+        if (view.layerType != type) view.setLayerType(type, null)
+    }
+
+    /** Страница входа Яндекс ID с возвратом на Музыку — на случай, когда сайт не показывает кнопку входа. */
+    fun login() {
+        view.loadUrl("https://passport.yandex.ru/auth?retpath=" + Uri.encode(YandexMusicSite.START_URL))
     }
 
     /** Включает/выключает режим «без мода» и перезагружает страницу. */

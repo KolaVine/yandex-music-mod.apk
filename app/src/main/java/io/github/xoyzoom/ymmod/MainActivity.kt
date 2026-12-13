@@ -314,6 +314,11 @@ class MainActivity : ComponentActivity() {
         setHideAppPromo = { launch { container.settings.setHideAppPromo(it) } },
         setBlockTrackers = { launch { container.settings.setBlockTrackers(it) } },
         setFloatingButton = { launch { container.settings.setFloatingButton(it) } },
+        setSoftwareRendering = { launch { container.settings.setSoftwareRendering(it) } },
+        loginYandex = {
+            screen = Screen.WEB
+            web.login()
+        },
         setDiscordEnabled = { launch { container.settings.setDiscordEnabled(it) } },
         setLastFmEnabled = { launch { container.settings.setLastFmEnabled(it) } },
         lastFmLogin = ::loginLastFm,
