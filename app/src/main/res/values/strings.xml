@@ -110,7 +110,7 @@
     <string name="settings_software_rendering">Программная отрисовка сайта</string>
     <string name="settings_software_rendering_hint">Включите, если страница загрузилась, а экран остаётся чёрным. Потом нажмите «Перезагрузить страницу».</string>
     <string name="settings_diagnostics">Диагностика страницы</string>
-    <string name="settings_diagnostics_hint">Показывает, что сейчас на странице, ошибки загрузки и версию WebView. Окно открывается и само, если сайт не загрузился.</string>
+    <string name="settings_diagnostics_hint">Показывает содержимое страницы, CSS-слои в точках экрана, размеры viewport, ошибки загрузки и версию WebView. Окно открывается и само, если сайт не загрузился.</string>
     <string name="diagnostics_title">Диагностика страницы</string>
     <string name="diagnostics_title_stuck">Сайт не загрузился</string>
     <string name="diagnostics_hint">Сделайте скриншот этого окна или нажмите «Поделиться» и отправьте текст разработчику. Кнопка «Открыть без мода» покажет, виноват ли мод.</string>

@@ -113,8 +113,12 @@ class PageAndNetTest {
 class PageDiagnosticsTest {
     private val probeJson =
         """{"url":"https://music.yandex.ru/","title":"T","readyState":"complete","elements":12,"textLength":0,""" +
-            """"text":"","loader":true,"background":"rgb(0, 0, 0)","width":400,"height":800,"modLoaded":true,""" +
-            """"errors":["load: script https://yastatic-net.ru/x.js"]}"""
+            """"text":"","loader":true,"background":"rgb(0, 0, 0)","width":400,"height":800,"devicePixelRatio":2.75,""" +
+            """"documentElement":{"clientWidth":400,"clientHeight":780,"offsetWidth":400,"offsetHeight":780,"scrollWidth":400,"scrollHeight":1200},""" +
+            """"bodyMetrics":{"clientWidth":400,"clientHeight":780,"offsetWidth":400,"offsetHeight":1200,"scrollWidth":400,"scrollHeight":1200},""" +
+            """"visualViewport":{"width":400,"height":780,"scale":1,"offsetLeft":0,"offsetTop":0,"pageLeft":0,"pageTop":0},""" +
+            """"paywallPresent":true,"hitTests":[{"name":"center","x":200,"y":390,"elements":[{"tag":"div","id":"","className":"WithMobilePaywall_paywallContainer__Mk1l_","opacity":"1","visibility":"visible","color":"rgb(255, 255, 255)","background":"rgb(0, 0, 0)","position":"fixed","zIndex":"auto","pointerEvents":"auto","overflowX":"auto","overflowY":"auto","transform":"none","mixBlendMode":"normal","maskImage":"none","maskType":"","rect":{"x":0,"y":0,"width":400,"height":780}}]}],""" +
+            """"modLoaded":true,"errors":["load: script https://yastatic-net.ru/x.js"]}"""
 
     @Test
     fun parsesDoubleEncodedProbe() {
@@ -124,6 +128,11 @@ class PageDiagnosticsTest {
         assertTrue(probe.loader)
         assertTrue(probe.looksEmpty)
         assertEquals(listOf("load: script https://yastatic-net.ru/x.js"), probe.errors)
+        assertEquals(2.75, probe.devicePixelRatio, 0.001)
+        assertEquals(1200, probe.documentElement?.scrollHeight)
+        assertEquals(780.0, probe.visualViewport?.height)
+        assertTrue(probe.paywallPresent)
+        assertEquals("WithMobilePaywall_paywallContainer__Mk1l_", probe.hitTests.single().elements.single().className)
         assertNull(io.github.xoyzoom.ymmod.web.PageProbe.parse("null"))
     }
 
@@ -134,6 +143,8 @@ class PageDiagnosticsTest {
         diagnostics.onProbe(io.github.xoyzoom.ymmod.web.PageProbe.parse(probeJson), automaticCheck = true)
         assertTrue(diagnostics.state.value.visible)
         assertTrue(diagnostics.report(safeMode = false).contains("yastatic-net.ru"))
+        assertTrue(diagnostics.report(safeMode = false).contains("elementsFromPoint"))
+        assertTrue(diagnostics.report(safeMode = false).contains("Paywall подписки в DOM: да"))
 
         diagnostics.hide()
         diagnostics.onProbe(io.github.xoyzoom.ymmod.web.PageProbe.parse(probeJson), automaticCheck = true)

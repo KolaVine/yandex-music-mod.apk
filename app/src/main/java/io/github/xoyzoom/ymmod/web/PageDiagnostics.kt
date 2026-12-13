@@ -6,6 +6,59 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.json.JSONException
 import org.json.JSONObject
 
+data class ProbeDimensions(
+    val clientWidth: Int,
+    val clientHeight: Int,
+    val offsetWidth: Int,
+    val offsetHeight: Int,
+    val scrollWidth: Int,
+    val scrollHeight: Int,
+)
+
+data class ProbeVisualViewport(
+    val width: Double,
+    val height: Double,
+    val scale: Double,
+    val offsetLeft: Double,
+    val offsetTop: Double,
+    val pageLeft: Double,
+    val pageTop: Double,
+)
+
+data class ProbeRect(
+    val x: Double,
+    val y: Double,
+    val width: Double,
+    val height: Double,
+)
+
+data class ProbeHitElement(
+    val tag: String,
+    val id: String,
+    val className: String,
+    val opacity: String,
+    val visibility: String,
+    val color: String,
+    val background: String,
+    val position: String,
+    val zIndex: String,
+    val pointerEvents: String,
+    val overflowX: String,
+    val overflowY: String,
+    val transform: String,
+    val mixBlendMode: String,
+    val maskImage: String,
+    val maskType: String,
+    val rect: ProbeRect,
+)
+
+data class ProbeHitTest(
+    val name: String,
+    val x: Int,
+    val y: Int,
+    val elements: List<ProbeHitElement>,
+)
+
 /** Что `ymmod-probe.js` увидел на странице. */
 data class PageProbe(
     val url: String,
@@ -18,6 +71,12 @@ data class PageProbe(
     val background: String,
     val width: Int,
     val height: Int,
+    val devicePixelRatio: Double,
+    val documentElement: ProbeDimensions?,
+    val bodyMetrics: ProbeDimensions?,
+    val visualViewport: ProbeVisualViewport?,
+    val paywallPresent: Boolean,
+    val hitTests: List<ProbeHitTest>,
     val modLoaded: Boolean,
     val errors: List<String>,
 ) {
@@ -44,11 +103,81 @@ data class PageProbe(
                     background = json.optString("background").take(60),
                     width = json.optInt("width"),
                     height = json.optInt("height"),
+                    devicePixelRatio = json.optDouble("devicePixelRatio", 1.0),
+                    documentElement = parseDimensions(json.optJSONObject("documentElement")),
+                    bodyMetrics = parseDimensions(json.optJSONObject("bodyMetrics")),
+                    visualViewport = parseVisualViewport(json.optJSONObject("visualViewport")),
+                    paywallPresent = json.optBoolean("paywallPresent"),
+                    hitTests = parseHitTests(json.optJSONArray("hitTests")),
                     modLoaded = json.optBoolean("modLoaded"),
                     errors = (0 until (errors?.length() ?: 0)).map { errors!!.optString(it).take(300) },
                 )
             } catch (_: JSONException) {
                 null
+            }
+        }
+
+        private fun parseDimensions(json: JSONObject?): ProbeDimensions? = json?.let {
+            ProbeDimensions(
+                clientWidth = it.optInt("clientWidth"),
+                clientHeight = it.optInt("clientHeight"),
+                offsetWidth = it.optInt("offsetWidth"),
+                offsetHeight = it.optInt("offsetHeight"),
+                scrollWidth = it.optInt("scrollWidth"),
+                scrollHeight = it.optInt("scrollHeight"),
+            )
+        }
+
+        private fun parseVisualViewport(json: JSONObject?): ProbeVisualViewport? = json?.let {
+            ProbeVisualViewport(
+                width = it.optDouble("width"),
+                height = it.optDouble("height"),
+                scale = it.optDouble("scale"),
+                offsetLeft = it.optDouble("offsetLeft"),
+                offsetTop = it.optDouble("offsetTop"),
+                pageLeft = it.optDouble("pageLeft"),
+                pageTop = it.optDouble("pageTop"),
+            )
+        }
+
+        private fun parseHitTests(array: org.json.JSONArray?): List<ProbeHitTest> {
+            if (array == null) return emptyList()
+            return (0 until array.length()).mapNotNull { index ->
+                val point = array.optJSONObject(index) ?: return@mapNotNull null
+                val elements = point.optJSONArray("elements")
+                ProbeHitTest(
+                    name = point.optString("name").take(30),
+                    x = point.optInt("x"),
+                    y = point.optInt("y"),
+                    elements = (0 until (elements?.length() ?: 0)).mapNotNull { elementIndex ->
+                        val element = elements?.optJSONObject(elementIndex) ?: return@mapNotNull null
+                        val rect = element.optJSONObject("rect") ?: JSONObject()
+                        ProbeHitElement(
+                            tag = element.optString("tag").take(20),
+                            id = element.optString("id").take(80),
+                            className = element.optString("className").take(120),
+                            opacity = element.optString("opacity").take(20),
+                            visibility = element.optString("visibility").take(20),
+                            color = element.optString("color").take(40),
+                            background = element.optString("background").take(40),
+                            position = element.optString("position").take(20),
+                            zIndex = element.optString("zIndex").take(20),
+                            pointerEvents = element.optString("pointerEvents").take(20),
+                            overflowX = element.optString("overflowX").take(20),
+                            overflowY = element.optString("overflowY").take(20),
+                            transform = element.optString("transform").take(80),
+                            mixBlendMode = element.optString("mixBlendMode").take(30),
+                            maskImage = element.optString("maskImage").take(120),
+                            maskType = element.optString("maskType").take(40),
+                            rect = ProbeRect(
+                                x = rect.optDouble("x"),
+                                y = rect.optDouble("y"),
+                                width = rect.optDouble("width"),
+                                height = rect.optDouble("height"),
+                            ),
+                        )
+                    },
+                )
             }
         }
     }
@@ -134,6 +263,40 @@ class PageDiagnostics(private val webViewVersion: String, private val deviceInfo
             appendLine("Состояние: ${probe.readyState}, элементов: ${probe.elements}, экран ${probe.width}x${probe.height}")
             appendLine("Заставка сайта на экране: ${if (probe.loader) "да" else "нет"}")
             appendLine("Фон: ${probe.background}")
+            appendLine("Paywall подписки в DOM: ${if (probe.paywallPresent) "да" else "нет"}")
+            appendLine("devicePixelRatio: ${probe.devicePixelRatio}")
+            probe.documentElement?.let {
+                appendLine("documentElement: client ${it.clientWidth}x${it.clientHeight}, offset ${it.offsetWidth}x${it.offsetHeight}, scroll ${it.scrollWidth}x${it.scrollHeight}")
+            }
+            probe.bodyMetrics?.let {
+                appendLine("body: client ${it.clientWidth}x${it.clientHeight}, offset ${it.offsetWidth}x${it.offsetHeight}, scroll ${it.scrollWidth}x${it.scrollHeight}")
+            }
+            probe.visualViewport?.let {
+                appendLine("visualViewport: ${it.width}x${it.height}, scale ${it.scale}, offset ${it.offsetLeft},${it.offsetTop}, page ${it.pageLeft},${it.pageTop}")
+            } ?: appendLine("visualViewport: недоступен")
+            if (probe.hitTests.isNotEmpty()) {
+                appendLine("elementsFromPoint (сверху вниз):")
+                probe.hitTests.forEach { point ->
+                    appendLine(" ${point.name} (${point.x},${point.y}):")
+                    point.elements.forEach { element ->
+                        val identity = buildString {
+                            append(element.tag.ifEmpty { "?" })
+                            if (element.id.isNotEmpty()) append("#${element.id}")
+                            if (element.className.isNotEmpty()) append(".${element.className}")
+                        }
+                        appendLine(
+                            "  $identity opacity=${element.opacity} visibility=${element.visibility} " +
+                                "color=${element.color} bg=${element.background} pos=${element.position} z=${element.zIndex} " +
+                                "rect=${element.rect.x},${element.rect.y},${element.rect.width},${element.rect.height}",
+                        )
+                        appendLine(
+                            "   pointer=${element.pointerEvents} overflow=${element.overflowX}/${element.overflowY} " +
+                                "blend=${element.mixBlendMode} transform=${element.transform} " +
+                                "mask=${element.maskType}:${element.maskImage}",
+                        )
+                    }
+                }
+            }
             appendLine("Скрипт мода загружен: ${if (probe.modLoaded) "да" else "нет"}")
             appendLine("Текст на экране (${probe.textLength} симв.): ${probe.text.ifEmpty { "—" }}")
             if (probe.errors.isNotEmpty()) {
